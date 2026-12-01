@@ -41,8 +41,17 @@ st.markdown(f"""
 </style>""", unsafe_allow_html=True)
 
 
+def data_stamp():
+    """Hash of the data files, so cached data refreshes whenever the analysis is re-run and redeployed."""
+    import hashlib
+    h = hashlib.md5()
+    for f in sorted(DATA.glob("*.json")) + sorted(DATA.glob("*.csv")):
+        h.update(f.read_bytes())
+    return h.hexdigest()
+
+
 @st.cache_data
-def load():
+def load(stamp):
     R = json.load(open(DATA / "results.json"))
     REC = json.load(open(DATA / "recommendations.json"))
     P = json.load(open(DATA / "glm_params.json"))["params"]
@@ -52,7 +61,7 @@ def load():
     return R, REC, P, t
 
 
-R, REC, PARAMS, T = load()
+R, REC, PARAMS, T = load(data_stamp())
 S, SCR, MOD = R["system"], R["screening"], R["model"]
 PROF = T["profiles"].set_index("profile")
 PAGES = ["Homepage", "Radio", "Press releases", "Product of USA", "Grants & Loans", "Veterans"]
