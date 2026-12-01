@@ -223,7 +223,7 @@ with tabs[2]:
     o = MOD["or"]
     orr = pd.DataFrame([("Grants & Loans (vs Homepage)", o["Grants & Loans"]), ("Veterans", o["Veterans"]), ("Product of USA", o["Product of USA"]),
                         ("Press releases", o["Press releases"]), ("Radio", o["Radio"]), ("Returning-heavy visitors", o["returning_heavy"]),
-                        ("New-heavy visitors", o["new_heavy"]), ("Mobile (vs desktop)", o["mobile"]), ("Weekend", o["weekend"]),
+                        ("Mobile (vs desktop)", o["mobile"]), ("Weekend", o["weekend"]),
                         ("Surge day", o["surge"]), ("Europe (vs US)", o["europe"]), ("Canada (vs US)", o["canada"])], columns=["factor", "OR"]).sort_values("OR")
     fig = px.bar(orr, x="OR", y="factor", orientation="h", log_x=True, title="Odds ratios (1 = no effect; right = more engaged)")
     fig.update_traces(marker_color=[BROWN if v >= 1 else CRIMSON for v in orr.OR]); fig.add_vline(x=1, line_color=BLACK)
