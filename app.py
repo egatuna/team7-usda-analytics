@@ -298,7 +298,7 @@ with tabs[5]:
     page = c[0].selectbox("Page", PAGES, index=4)
     device = c[1].selectbox("Device", ["mobile", "desktop", "tablet"])
     region = c[2].selectbox("Region", ["US", "Canada", "Europe", "Latin America", "Other intl", "Asia (unverified)"])
-    visitor = c[3].selectbox("Visitor history", ["New-heavy (<10%)", "Some returning (10-30%)", "Returning-heavy (30%+)"])
+    visitor = c[3].selectbox("Visitor history", ["Some returning (10-30%)", "New-heavy (<10%)", "Returning-heavy (30%+)"])
     c = st.columns(3)
     weekend = int(c[0].toggle("Weekend")); surge = int(c[1].toggle("Surge day (3× normal traffic)"))
     season = c[2].selectbox("Season", ["Fall", "Winter", "Spring", "Summer"])
