@@ -26,9 +26,14 @@ def region(c):
     if c in NA: return "Canada"
     return "Other intl"
 
-def features(df):
+def features(df, include_unverified=False):
+    """Human-likely segments on the six pages. By default the retained Asia-routed segments are set aside as
+    'unverified' (profile P8): they passed screening but behave like residual automation (14% engaged, 7% returning,
+    88% on Radio), and leaving them in makes geography an artefact driver. include_unverified=True keeps them (sensitivity)."""
     d = df[df.page.isin(PAGES) & df.retained].copy()
     d["region"] = d.country.map(region)
+    if not include_unverified:
+        d = d[d.region != "Asia"].copy()
     # Sampled extract: counts step in ~13.9 increments, so returning share is only measured on segments with >= 70 users
     big = d["Total users"] >= 70
     d["visitor"] = np.where(~big, "Small segment", np.where(d.ret_share < 0.10, "New-heavy (<10%)",
@@ -43,7 +48,7 @@ def features(df):
     d["not_eng"] = d.sess - d.engaged
     d["week"] = d.date.dt.isocalendar().week.astype(int) + 100 * d.date.dt.isocalendar().year.astype(int)
     for c, ref in [("page", "Homepage"), ("device", "desktop"), ("region", "US"), ("visitor", "Some returning (10-30%)"), ("season", "Fall")]:
-        d[c] = pd.Categorical(d[c], categories=[ref] + sorted(set(d[c]) - {ref}))
+        d[c] = pd.Categorical(d[c], categories=[ref] + sorted(set(d[c].astype(str)) - {ref}))
     return d
 
 FORMULA = "C(page) + C(device) + C(region) + C(visitor) + weekend + C(season) + surge + C(page):C(device)"

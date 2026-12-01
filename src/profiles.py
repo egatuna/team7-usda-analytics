@@ -4,13 +4,13 @@ PROGRAM = {"Grants & Loans", "Veterans", "Product of USA"}
 INFO = {"Homepage", "Press releases", "Radio"}
 PROFILES = [
  ("P1", "Returning program seekers", "US visitors with a returning-heavy history on program pages (Grants & Loans, Veterans, Product of USA)"),
- ("P2", "First-time mobile program seekers", "US mobile/tablet visitors, mostly new, on program pages"),
- ("P3", "First-time desktop program seekers", "US desktop visitors, mostly new, on program pages"),
+ ("P2", "Mobile program seekers", "US mobile/tablet visitors without a returning-heavy history on program pages"),
+ ("P3", "Desktop program seekers", "US desktop visitors without a returning-heavy history on program pages"),
  ("P4", "Loyal desktop navigators", "US returning-heavy visitors on the Homepage, Press releases or Radio"),
- ("P5", "Casual mobile browsers", "US mobile/tablet visitors, mostly new, on the Homepage, Press releases or Radio"),
- ("P6", "Drop-in news readers", "US desktop visitors, mostly new, on the Homepage, Press releases or Radio"),
+ ("P5", "Casual mobile browsers", "US mobile/tablet visitors without a returning-heavy history on the Homepage, Press releases or Radio"),
+ ("P6", "Drop-in news readers", "US desktop visitors without a returning-heavy history on the Homepage, Press releases or Radio"),
  ("P7", "International visitors", "Retained non-US traffic outside Asia (Canada, Europe, Latin America, other)"),
- ("P8", "Unverified Asia-routed traffic", "Retained Asia traffic, 88% on Radio; low engagement suggests residual automation"),
+ ("P8", "Unverified Asia-routed traffic", "Retained Asia traffic, 88% on Radio; behaves like residual automation, so it is set aside from the driver model"),
 ]
 def assign(d):
     prog = d.page.astype(str).isin(PROGRAM)
