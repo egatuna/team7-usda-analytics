@@ -33,7 +33,7 @@ st.markdown(f"""
   .hdr {{background:{BLACK}; color:white; padding:18px 24px; border-bottom:5px solid {GOLD}; border-radius:6px; margin-bottom:10px}}
   .hdr h1 {{color:white; font-style:italic; font-weight:300; margin:0; font-size:1.9rem}}
   .hdr p {{color:{GOLD}; margin:4px 0 0 0; letter-spacing:.08em; font-size:.8rem; text-transform:uppercase}}
-  .card {{background:white; border:1px solid #E2DDD3; border-top:4px solid {GOLD}; border-radius:4px; padding:12px 14px; height:100%}}
+  .card {{background:white; border:1px solid #E2DDD3; border-top:4px solid {GOLD}; border-radius:4px; padding:12px 14px; min-height:112px}}
   .card .big {{font-size:2rem; font-weight:700; color:{BLACK}; line-height:1.1}}
   .card .lbl {{color:{GREY}; font-size:.85rem}}
   .note {{background:{CREAM}; border-left:4px solid {BROWN}; padding:8px 12px; font-size:.85rem; color:#333; border-radius:2px}}
@@ -241,10 +241,13 @@ with tabs[3]:
     pr = T["profiles"].copy()
     pr["priority"] = pr.profile.map(lambda p: REC["profiles"][p]["priority"])
     pr = pr.sort_values("priority")
-    fig = px.scatter(pr, x="share", y="engaged_pred", size="sessions", text="name", color="profile",
+    pr["label"] = pr.profile
+    fig = px.scatter(pr, x="share", y="engaged_pred", size="sessions", text="label", color="name", hover_name="name",
                      color_discrete_sequence=SEQ, size_max=60,
                      title="Profile size vs predicted likelihood of an engaged session")
-    fig.update_traces(textposition="top center"); fig.update_xaxes(tickformat=".0%", title="Share of human-likely sessions")
+    fig.update_traces(textposition="middle right", marker=dict(sizemin=10, line=dict(width=1, color="white")))
+    fig.update_layout(legend=dict(orientation="v", y=0.5, x=1.02, title=None))
+    fig.update_xaxes(tickformat=".0%", title="Share of human-likely sessions")
     fig.update_yaxes(tickformat=".0%", title="Predicted engaged rate", range=[0, 1])
     st.plotly_chart(style(fig, 420), width="stretch")
     pick = st.selectbox("Profile", pr.profile, format_func=lambda p: f"{p} · {PROF.loc[p, 'name']}")
@@ -302,7 +305,8 @@ with tabs[5]:
     st.session_state["sim"] = dict(page=page, device=device, region=region, visitor=visitor, weekend=weekend, surge=surge, season=season, p=p, profile=prof)
     a, b = st.columns([2, 3])
     fig = go.Figure(go.Indicator(mode="gauge+number+delta", value=100 * p, number={"suffix": "%"},
-                                 delta={"reference": 100 * base, "suffix": " pts vs US desktop Homepage"},
+                                 delta={"reference": 100 * base, "suffix": " pts vs US desktop Homepage", "valueformat": ".1f",
+                                        "increasing": {"color": BROWN}, "decreasing": {"color": CRIMSON}},
                                  gauge={"axis": {"range": [0, 100]}, "bar": {"color": BROWN},
                                         "steps": [{"range": [0, 40], "color": "#F3D6DA"}, {"range": [40, 65], "color": "#F1E6C8"}, {"range": [65, 100], "color": "#E2DDD3"}]},
                                  title={"text": "Predicted engaged-session rate"}))
@@ -426,21 +430,20 @@ with tabs[6]:
     for c_, s_ in zip(ex, starters):
         if c_.button(s_, width="stretch"):
             clicked = s_
-    for m in st.session_state.chat:
-        with st.chat_message(m["role"]):
-            st.markdown(m["content"])
+    box = st.container()
     q = st.chat_input("Ask about drivers, profiles, a page, or the AI roadmap") or clicked
     if q:
         st.session_state.chat.append({"role": "user", "content": q})
-        with st.chat_message("user"):
-            st.markdown(q)
         ans, src = gemini_answer(q, st.session_state.chat)
         if not ans:
             ans = rule_answer(q)
-        st.session_state.chat.append({"role": "assistant", "content": ans})
-        with st.chat_message("assistant"):
-            st.markdown(ans)
-            st.caption(f"Answered by: {src}")
+        st.session_state.chat.append({"role": "assistant", "content": ans, "src": src})
+    with box:
+        for m in st.session_state.chat:
+            with st.chat_message(m["role"], avatar="🧑‍💼" if m["role"] == "user" else "🌾"):
+                st.markdown(m["content"])
+                if m.get("src"):
+                    st.caption(f"Answered by: {m['src']}")
 
 st.markdown("---")
 st.caption("Team 7 · Eann Gatuna, Arianna Dilling, Alexis Coberg, Avery Lowry · QM 389, Mitch Daniels School of Business, Purdue University · "
