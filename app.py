@@ -246,10 +246,11 @@ with tabs[3]:
                      color_discrete_sequence=SEQ, size_max=60,
                      title="Profile size vs predicted likelihood of an engaged session")
     fig.update_traces(textposition="middle right", marker=dict(sizemin=10, line=dict(width=1, color="white")))
-    fig.update_layout(legend=dict(orientation="v", y=0.5, x=1.02, title=None))
     fig.update_xaxes(tickformat=".0%", title="Share of human-likely sessions")
     fig.update_yaxes(tickformat=".0%", title="Predicted engaged rate", range=[0, 1])
-    st.plotly_chart(style(fig, 420), width="stretch")
+    fig = style(fig, 420); fig.update_layout(showlegend=False)
+    st.plotly_chart(fig, width="stretch")
+    st.caption(" · ".join(f"{p} {PROF.loc[p, 'name']}" for p in sorted(PROF.index)))
     pick = st.selectbox("Profile", pr.profile, format_func=lambda p: f"{p} · {PROF.loc[p, 'name']}")
     rec, row = REC["profiles"][pick], PROF.loc[pick]
     c = st.columns(4)

@@ -10,7 +10,7 @@ PROFILES = [
  ("P5", "Casual mobile browsers", "US mobile/tablet visitors, mostly new, on the Homepage, Press releases or Radio"),
  ("P6", "Drop-in news readers", "US desktop visitors, mostly new, on the Homepage, Press releases or Radio"),
  ("P7", "International visitors", "Retained non-US traffic outside Asia (Canada, Europe, Latin America, other)"),
- ("P8", "Unverified Asia-routed traffic", "Retained Asia traffic, 75% on Radio; low engagement suggests residual automation"),
+ ("P8", "Unverified Asia-routed traffic", "Retained Asia traffic, 88% on Radio; low engagement suggests residual automation"),
 ]
 def assign(d):
     prog = d.page.astype(str).isin(PROGRAM)
