@@ -1,0 +1,5 @@
+{"retrieved":"2026-12-01","source":"analytics.usa.gov/data/live (all participating federal sites)",
+"dev90":{"activeUsers":3432953390,"by_device":{"desktop":2429589067,"mobile":971365097,"tablet":25433747,"smart tv":6565479}},
+"er30":0.37637990530822912,"visits30":1919367843,"dur30":{"userEngagementDuration":76555312233,"visits":1919367843},
+"c90":{"tot":3385679515,"top":[["United States",1916701095],["Singapore",331334742],["China",212999552],["Hong Kong",90521647],["Brazil",69844331],["India",52024710],["Vietnam",45779116],["United Kingdom",42302076]]},
+"channel7":{"visits":450380736,"Direct":310504675,"Organic Search":94542468,"Referral":25247963,"AI Assistant":8420561,"Email":2993417}}
