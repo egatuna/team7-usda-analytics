@@ -284,7 +284,7 @@ with tabs[4]:
     a, b = st.columns(2)
     hm = fr.pivot(index="page", columns="device", values="er").reindex(PAGES)
     fig = px.imshow(hm, text_auto=".0%", color_continuous_scale=[[0, CRIMSON], [0.5, "#F1E6C8"], [1, BROWN]], aspect="auto",
-                    title="Engaged rate, human-likely traffic")
+                    title="Engaged rate, verified human traffic")
     a.plotly_chart(style(fig), width="stretch")
     hx = fr.pivot(index="page", columns="device", values="exits_ps").reindex(PAGES)
     fig = px.imshow(hx, text_auto=".2f", color_continuous_scale=[[0, BROWN], [0.5, "#F1E6C8"], [1, CRIMSON]], aspect="auto",
