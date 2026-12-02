@@ -120,7 +120,7 @@ st.markdown('<div class="note"><b>Responsible use:</b> results describe aggregat
             'Bot screening is probabilistic; no verified bot labels exist.</div>', unsafe_allow_html=True)
 k = st.columns(5)
 card(k[0], f"{S['visits30'] / 1e6:.1f}M", "USDA visits, last 30 days (DAP)")
-card(k[1], pct(SCR["overall"]["flag"]), "of priority-page sessions flagged as likely automated")
+card(k[1], pct(SCR["overall"]["flag"]), "of sessions in the page extract flagged as likely automated")
 card(k[2], f"×{MOD['or']['mobile']:.2f}", "odds of an engaged session on mobile vs desktop, Homepage (verified traffic)")
 card(k[3], f"×{MOD['or']['Grants & Loans']:.2f}", "odds of engaging on Grants & Loans vs Homepage (desktop)")
 card(k[4], f"−{abs(REC['friction']['Product of USA']['gap_pts']):.1f} pts", "mobile gap on Product of USA (largest program-page gap)")
@@ -234,7 +234,7 @@ with tabs[2]:
     show.columns = ["Model", "AUC", "AUC sd", "Log loss", "Rate error (pts)"]
     a.markdown("**Validation:** 5-fold CV blocked by week, session-weighted")
     a.dataframe(show.round(3), hide_index=True, width="stretch")
-    a.caption(f"Later period (train Sep 2025–May 2026, test Jun–Sep 2026), five pages excl. Radio: log loss {MOD['temporal_no_radio']['logloss']:.3f} vs {MOD['temporal_no_radio_base']['logloss']:.3f} baseline, "
+    a.caption(f"Later period (train Sep 2025–May 2026, test Jun–Sep 2026), five pages excl. Radio: AUC {MOD['temporal_no_radio']['auc']:.3f}, log loss {MOD['temporal_no_radio']['logloss']:.3f} vs {MOD['temporal_no_radio_base']['logloss']:.3f} baseline, "
               f"rate error {MOD['temporal_no_radio']['rate_mae_pts']:.1f} vs {MOD['temporal_no_radio_base']['rate_mae_pts']:.1f} pts. Radio's verified engagement shifted from {pct(MOD['radio_human_er_train_test'][0])} to {pct(MOD['radio_human_er_train_test'][1])} in summer 2026, "
               f"so with Radio the later-period fit is worse than baseline: retrain quarterly. Including unverified traffic raises AUC to {MOD['with_unverified']['cv']['Grouped logit']['auc']:.2f}, but that lift comes from the Asia-routed segments, so we do not use it.")
     cal = T["calibration"]
@@ -300,6 +300,8 @@ with tabs[4]:
                     title="Profile × page engaged rate (blank = profile not defined on that page)")
     st.plotly_chart(style(fig, 420), width="stretch")
 
+TABLET_N = {"Homepage": 39323, "Grants & Loans": 5352, "Press releases": 1442, "Product of USA": 210, "Veterans": 195, "Radio": 28}   # verified tablet sessions per page (data/model_data.csv.gz)
+
 # ================================================================= 6 SIMULATOR
 with tabs[5]:
     st.subheader("Simulate a visitor segment")
@@ -311,6 +313,11 @@ with tabs[5]:
     c = st.columns(3)
     weekend = int(c[0].toggle("Weekend")); surge = int(c[1].toggle("Surge day (3× normal traffic)"))
     season = c[2].selectbox("Season", ["Fall", "Winter", "Spring", "Summer"])
+    tab_n = TABLET_N.get(page, 0)
+    if device == "tablet" and tab_n < 1000:
+        st.info(f"Tablets are 0.5% of verified sessions and only {tab_n:,} tablet sessions reach {page}, too few for a reliable estimate. "
+                "Showing the mobile prediction instead; tablet behaves closer to desktop on the Homepage (odds ×1.28).")
+        device = "mobile"
     if region.startswith("Asia"):
         st.warning(f"Asia-routed traffic is unverified (profile P8: {pct(PROF.loc['P8', 'engaged_obs'])} engaged, {PROF.loc['P8', 'exits_ps']:.2f} exits per session, mostly Radio). "
                    "It is set aside from the model, so no prediction is shown. Recommended action: " + REC["profiles"]["P8"]["action"] + ".")
@@ -335,8 +342,8 @@ with tabs[5]:
 
 # ================================================================= 7 AI ASSISTANT
 def context_text():
-    prof_lines = "\n".join(f"{p} {r['name']}: {r['description']}; share {pct(r['share'])} of human-likely sessions; predicted engaged "
-                           f"{pct(r['engaged_pred'])}; exits/session {r['exits_ps']:.2f}; action #{REC['profiles'][p]['priority']}: "
+    prof_lines = "\n".join(f"{p} {r['name']}: {r['description']}; share {pct(r['share'])} of human-likely sessions; "
+                           f"{'OBSERVED engaged (unverified traffic, not modelled, no prediction)' if p == 'P8' else 'predicted engaged'} {pct(r['engaged_pred'])}; exits/session {r['exits_ps']:.2f}; action #{REC['profiles'][p]['priority']}: "
                            f"{REC['profiles'][p]['action']} - {REC['profiles'][p]['detail']} AI tool: {REC['profiles'][p]['ai_tool']}. KPI: {REC['profiles'][p]['kpi']}"
                            for p, r in PROF.iterrows())
     fr = "\n".join(f"{p}: {v['issue']}. Content gap: {v['content_gap']}. Profiles: {', '.join(v['profiles'])}" for p, v in REC["friction"].items())
@@ -356,7 +363,7 @@ Flag = zero active users OR >=2 signals including S1 or S2. Engagement never use
 Flagged traffic: avg {SCR['flagged']['avg_dur_s']} s, {pct(SCR['flagged']['desktop'])} desktop, {pct(SCR['flagged']['us'])} US, {pct(SCR['flagged']['returning'], 1)} returning. Radio Jul-Aug 2026 {pct(SCR['radio_jul_aug_flag'])} flagged.
 {scr}
 MODEL: grouped binomial logit, engaged/sessions, human-likely traffic, six pages, {MOD['n_segments']:,} segments. 5-fold week-blocked CV AUC {MOD['cv']['Grouped logit']['auc']:.2f}
-(page-only {MOD['cv']['Page only']['auc']:.2f}, baseline 0.50); later period excl. Radio beats baseline (log loss {MOD['temporal_no_radio']['logloss']}, baseline {MOD['temporal_no_radio_base']['logloss']}); Radio engagement shifted in summer so retrain quarterly.
+(page-only {MOD['cv']['Page only']['auc']:.2f}, baseline 0.50); later period excl. Radio: AUC {MOD['temporal_no_radio']['auc']} (weak ranking out of time), beats baseline on log loss ( {MOD['temporal_no_radio']['logloss']}, baseline {MOD['temporal_no_radio_base']['logloss']}); Radio engagement shifted in summer so retrain quarterly.
 Driver ranking, verified human traffic: {', '.join(f"{d} {pct(v)}" for d, v, _ in MOD['importance'])}. Excluding Radio: {', '.join(f"{d} {pct(v)}" for d, v in MOD['importance_no_radio_share'])}.
 Unverified Asia-routed traffic (P8, {pct(SCR['unverified_share'])} of sessions) is reported but set aside; S1 overlaps GA4's 10-s rule, and without S1 the screen still flags {pct(SCR['flag_without_S1'])}.
 Odds ratios: Grants & Loans {o['Grants & Loans']}, Veterans {o['Veterans']}, Product of USA {o['Product of USA']}, Press releases {o['Press releases']}, Radio {o['Radio']} (vs Homepage);
@@ -366,7 +373,7 @@ PROFILES:\n{prof_lines}\nFRICTION:\n{fr}\nROADMAP:\n{rm}\n{simt}"""
 
 SYSTEM = ("You are the Team 7 USDA strategy assistant for USDA executives. Answer ONLY from the CONTEXT. Be concise (under 170 words), "
           "use numbers from the context, name the profile (P1-P8) and the recommended service action when relevant, and say when the data "
-          "cannot answer. Remind users that engagement is a proxy and results describe aggregated segments, not individuals. Never invent figures.")
+          "cannot answer. Remind users that engagement is a proxy and results describe aggregated segments, not individuals. Never invent figures. KPI values are pilot targets (current rate -> target), not baselines. P8 rates are observed, never predictions.")
 
 
 def rule_answer(q):
