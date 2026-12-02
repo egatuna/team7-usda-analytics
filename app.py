@@ -33,7 +33,9 @@ SEQ = [BLUE, GREEN, RED, AMBER, TEAL, NAVY, GRAY, "#7FB3E6"]
 PAGE_COL = {"Homepage": BLUE, "Radio": RED, "Press releases": AMBER, "Product of USA": TEAL, "Grants & Loans": GREEN, "Veterans": NAVY}
 DIVERGING = [[0, RED], [0.5, "#FFFFFF"], [1, GREEN]]          # low engagement red -> high green
 DIVERGING_REV = [[0, GREEN], [0.5, "#FFFFFF"], [1, RED]]      # exits: low green -> high red
-BLUES = [[0, "#F3F8FD"], [0.5, "#9CC8F2"], [1, "#1B5FA6"]]     # friction map: light = low, dark blue = high
+BLUES = [[0, "#F3F8FD"], [0.5, "#9CC8F2"], [1, "#1B5FA6"]]     # light = low, dark blue = high
+FRICTION = [[0, RED], [0.25, "#F7C6C1"], [0.42, "#F3F8FD"], [0.7, "#9CC8F2"], [1, "#1B5FA6"]]       # mostly blue; red marks the weakest cells
+FRICTION_REV = [[0, "#1B5FA6"], [0.3, "#9CC8F2"], [0.58, "#F3F8FD"], [0.75, "#F7C6C1"], [1, RED]]   # exits: low = blue, high = red
 st.set_page_config(page_title="USDA Self-Service Analytics · Team 7", page_icon="🌾", layout="wide")
 st.markdown(f"""
 <style>
@@ -293,12 +295,12 @@ with tabs[4]:
     fr = T["friction_page_device"]; fr = fr[fr.device.isin(["desktop", "mobile"])]
     a, b = st.columns(2)
     hm = fr.pivot(index="page", columns="device", values="er").reindex(PAGES)
-    fig = px.imshow(hm, text_auto=".0%", color_continuous_scale=BLUES, aspect="auto",
+    fig = px.imshow(hm, text_auto=".0%", color_continuous_scale=FRICTION, aspect="auto",
                     title="Engaged rate, verified human traffic")
     a.plotly_chart(style(fig), width="stretch")
     hx = fr.pivot(index="page", columns="device", values="exits_ps").reindex(PAGES)
-    fig = px.imshow(hx, text_auto=".2f", color_continuous_scale=BLUES, aspect="auto",
-                    title="Exits per session (darker = more drop-off)")
+    fig = px.imshow(hx, text_auto=".2f", color_continuous_scale=FRICTION_REV, aspect="auto",
+                    title="Exits per session (red = more drop-off)")
     b.plotly_chart(style(fig), width="stretch")
     gaps = pd.DataFrame([(p, v["gap_pts"], v["issue"], v["content_gap"], ", ".join(v["profiles"])) for p, v in REC["friction"].items()],
                         columns=["Page", "Mobile − desktop (pts)", "Friction point", "Content gap", "Profiles affected"])
@@ -306,7 +308,7 @@ with tabs[4]:
     pp = T["profile_page"]
     pv = pp.pivot(index="profile", columns="page", values="engaged").reindex(columns=PAGES)
     pv.index = [f"{p} {PROF.loc[p, 'name']}" for p in pv.index]
-    fig = px.imshow(pv, text_auto=".0%", color_continuous_scale=BLUES, aspect="auto",
+    fig = px.imshow(pv, text_auto=".0%", color_continuous_scale=FRICTION, aspect="auto",
                     title="Profile × page engaged rate (blank = profile not defined on that page)")
     st.plotly_chart(style(fig, 420), width="stretch")
 
@@ -334,9 +336,8 @@ with tabs[5]:
         fig = go.Figure(go.Indicator(mode="gauge+number+delta", value=100 * p, number={"suffix": "%", "font": {"color": INK}},
                                      delta={"reference": 100 * base, "suffix": " pts vs US desktop Homepage", "valueformat": ".1f",
                                             "increasing": {"color": GREEN}, "decreasing": {"color": RED}},
-                                     gauge={"axis": {"range": [0, 100], "tickcolor": GRAY, "tickfont": {"color": "#4A4F55"}},
-                                            "bar": {"color": BLUE, "thickness": 0.75}, "bgcolor": "#E8EDF3", "borderwidth": 0,
-                                            "threshold": {"line": {"color": INK, "width": 3}, "thickness": 0.9, "value": 100 * base}},
+                                     gauge={"axis": {"range": [0, 100]}, "bar": {"color": BLUE, "thickness": 0.35},
+                                            "steps": [{"range": [0, 40], "color": "#EEF1F4"}, {"range": [40, 65], "color": "#DCEBF8"}, {"range": [65, 100], "color": "#C2DDF5"}]},
                                      title={"text": "Predicted engaged-session rate"}))
         a.plotly_chart(style(fig, 300), width="stretch")
         rec = REC["profiles"][prof]
