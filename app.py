@@ -415,30 +415,78 @@ def rule_answer(q):
     return "I can answer about bot screening, predictive drivers, profiles P1–P8, any priority page, your simulation, or the AI roadmap. Try: 'What should USDA do first?'"
 
 
-def gemini_answer(q, history):
+_GEMINI_MODELS = []
+
+
+def gemini_key():
     try:
-        key = st.secrets.get("GEMINI_API_KEY", None)
+        return (st.secrets.get("GEMINI_API_KEY", "") or "").strip()
     except Exception:  # no secrets.toml (local run) -> rule engine
-        key = None
-    if not key:
-        return None, "rule engine (no API key configured)"
+        return ""
+
+
+def gemini_models(key):
+    """Ask Google which models this key can use (names change over time); fast flash models first, newest first."""
+    import re
+    import requests
+    if _GEMINI_MODELS:
+        return _GEMINI_MODELS
+    names = []
     try:
-        from google import genai
-        from google.genai import types
-        client = genai.Client(api_key=key)
-        convo = "\n".join(f"{m['role'].upper()}: {m['content']}" for m in history[-6:])
-        prompt = f"CONTEXT:\n{context_text()}\n\nCONVERSATION:\n{convo}\n\nUSER: {q}"
-        for model in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]:
-            try:
-                r = client.models.generate_content(model=model, contents=prompt,
-                                                   config=types.GenerateContentConfig(system_instruction=SYSTEM, temperature=0.2, max_output_tokens=600))
-                if r.text:
-                    return r.text, f"Gemini ({model}), grounded on app results"
-            except Exception:
-                continue
+        r = requests.get("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", headers={"x-goog-api-key": key}, timeout=6)
+        if r.status_code == 200:
+            for m in r.json().get("models", []):
+                n = m.get("name", "").replace("models/", "")
+                if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in n and not re.search(r"image|tts|audio|live|embed|thinking|exp", n):
+                    names.append(n)
     except Exception:
         pass
-    return None, "rule engine (Gemini unavailable)"
+
+    def version(n):
+        v = re.search(r"gemini-(\d+(?:\.\d+)?)", n)
+        return float(v.group(1)) if v else 0.0
+
+    names.sort(key=lambda n: ("lite" in n, "preview" in n, -version(n), n))
+    _GEMINI_MODELS[:] = list(dict.fromkeys(names + ["gemini-flash-latest", "gemini-flash-lite-latest"]))
+    return _GEMINI_MODELS
+
+
+def gemini_answer(q, history):
+    """Gemini via REST, grounded on the app's results. Tries available flash models in turn (404/429/5xx -> next);
+    a key error stops at once. Returns (answer, source) or (None, reason) so the rule engine can answer instead."""
+    import time
+    import requests
+    key = gemini_key()
+    if not key:
+        return None, "rule engine (no API key configured)"
+    convo = "\n".join(f"{m['role'].upper()}: {m['content']}" for m in history[-6:])
+    body = {"systemInstruction": {"parts": [{"text": SYSTEM + "\n\nCONTEXT:\n" + context_text()}]},
+            "contents": [{"role": "user", "parts": [{"text": f"CONVERSATION SO FAR:\n{convo}\n\nQUESTION: {q}"}]}],
+            "generationConfig": {"temperature": 0.2, "maxOutputTokens": 900}}
+    deadline, errors = time.time() + 25, []
+    for m in gemini_models(key):
+        left = deadline - time.time()
+        if left < 4:
+            break
+        try:
+            r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
+                              headers={"x-goog-api-key": key, "Content-Type": "application/json"}, json=body, timeout=min(15, left))
+        except requests.RequestException as e:
+            errors.append(f"{m}: {type(e).__name__}")
+            continue
+        if r.status_code in (404, 429, 500, 503):
+            errors.append(f"{m}: HTTP {r.status_code}")
+            if r.status_code == 404 and m in _GEMINI_MODELS:
+                _GEMINI_MODELS.remove(m)
+            continue
+        if r.status_code != 200:
+            return None, f"rule engine (Gemini key error HTTP {r.status_code})"
+        cand = r.json().get("candidates") or []
+        text = "".join(p.get("text", "") for p in (cand[0].get("content", {}).get("parts", []) if cand else []))
+        if text.strip():
+            return text.strip(), f"Gemini ({m}), grounded on app results"
+        errors.append(f"{m}: empty answer")
+    return None, "rule engine (Gemini unavailable: " + ("; ".join(errors[:3]) or "no model") + ")"
 
 
 with tabs[6]:
