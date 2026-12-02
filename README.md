@@ -4,7 +4,7 @@ QM 389 · Using AI for Business Analytics · Fall 2026 · Mitch Daniels School o
 Team 7: Eann Gatuna, Arianna Dilling, Alexis Coberg, Avery Lowry
 
 **Live app:** https://team7-usda-analytics.streamlit.app (no login needed)
-**AI assistant:** works without credentials using a rule-based engine; with a Gemini key configured (Streamlit secret `GEMINI_API_KEY`) it answers with Gemini, grounded only on the app's results.
+**AI assistant:** answers with Google Gemini (Flash models discovered via the REST API, newest first), grounded only on the app's results; the key is stored in the app's Streamlit secret `GEMINI_API_KEY`. If Gemini is unavailable, a rule-based engine answers from the same data. Users need no credentials.
 
 ## What the solution does
 
