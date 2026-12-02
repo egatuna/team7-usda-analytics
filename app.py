@@ -27,12 +27,13 @@ DATA = Path(__file__).parent / "data"
 # blue = main series / desktop / all traffic, green = good (verified human, well served, odds > 1),
 # red = problem (flagged bots, gaps, underserved, odds < 1), amber = mobile / secondary, teal = extra category, gray = unverified/context.
 NAVY, USDA_GREEN = "#002D72", "#005440"
-BLUE, GREEN, RED, AMBER, TEAL, GRAY = "#1F77D0", "#2CA25F", "#E0453A", "#F2A900", "#17A2B8", "#8A8D91"
+BLUE, GREEN, RED, AMBER, TEAL, GRAY = "#3B8FE0", "#2CA25F", "#E0453A", "#F2A900", "#17A2B8", "#8A8D91"
 INK, LIGHTBG, LIGHTGRAY = "#1B1B1B", "#F1F6FA", "#C9CDD2"
 SEQ = [BLUE, GREEN, RED, AMBER, TEAL, NAVY, GRAY, "#7FB3E6"]
 PAGE_COL = {"Homepage": BLUE, "Radio": RED, "Press releases": AMBER, "Product of USA": TEAL, "Grants & Loans": GREEN, "Veterans": NAVY}
 DIVERGING = [[0, RED], [0.5, "#FFFFFF"], [1, GREEN]]          # low engagement red -> high green
 DIVERGING_REV = [[0, GREEN], [0.5, "#FFFFFF"], [1, RED]]      # exits: low green -> high red
+BLUES = [[0, "#F3F8FD"], [0.5, "#9CC8F2"], [1, "#1B5FA6"]]     # friction map: light = low, dark blue = high
 st.set_page_config(page_title="USDA Self-Service Analytics · Team 7", page_icon="🌾", layout="wide")
 st.markdown(f"""
 <style>
@@ -42,7 +43,7 @@ st.markdown(f"""
   .hdr h1 {{color:white; font-style:italic; font-weight:300; margin:0; font-size:1.9rem}}
   .hdr p {{color:#9FD3B5; margin:4px 0 0 0; letter-spacing:.08em; font-size:.8rem; text-transform:uppercase}}
   .card {{background:white; border:1px solid #E2DDD3; border-top:4px solid {USDA_GREEN}; border-radius:4px; padding:12px 14px; min-height:112px}}
-  .card .big {{font-size:2rem; font-weight:700; color:{NAVY}; line-height:1.1}}
+  .card .big {{font-size:2rem; font-weight:700; color:{INK}; line-height:1.1}}
   .card .lbl {{color:#4A4F55; font-size:.85rem}}
   .note {{background:{LIGHTBG}; border-left:4px solid {BLUE}; padding:8px 12px; font-size:.85rem; color:#333; border-radius:2px}}
   .stTabs [aria-selected="true"] {{color:{NAVY} !important; border-bottom-color:{USDA_GREEN} !important}}
@@ -292,12 +293,12 @@ with tabs[4]:
     fr = T["friction_page_device"]; fr = fr[fr.device.isin(["desktop", "mobile"])]
     a, b = st.columns(2)
     hm = fr.pivot(index="page", columns="device", values="er").reindex(PAGES)
-    fig = px.imshow(hm, text_auto=".0%", color_continuous_scale=DIVERGING, aspect="auto",
+    fig = px.imshow(hm, text_auto=".0%", color_continuous_scale=BLUES, aspect="auto",
                     title="Engaged rate, verified human traffic")
     a.plotly_chart(style(fig), width="stretch")
     hx = fr.pivot(index="page", columns="device", values="exits_ps").reindex(PAGES)
-    fig = px.imshow(hx, text_auto=".2f", color_continuous_scale=DIVERGING_REV, aspect="auto",
-                    title="Exits per session (higher = more drop-off)")
+    fig = px.imshow(hx, text_auto=".2f", color_continuous_scale=BLUES, aspect="auto",
+                    title="Exits per session (darker = more drop-off)")
     b.plotly_chart(style(fig), width="stretch")
     gaps = pd.DataFrame([(p, v["gap_pts"], v["issue"], v["content_gap"], ", ".join(v["profiles"])) for p, v in REC["friction"].items()],
                         columns=["Page", "Mobile − desktop (pts)", "Friction point", "Content gap", "Profiles affected"])
@@ -305,7 +306,7 @@ with tabs[4]:
     pp = T["profile_page"]
     pv = pp.pivot(index="profile", columns="page", values="engaged").reindex(columns=PAGES)
     pv.index = [f"{p} {PROF.loc[p, 'name']}" for p in pv.index]
-    fig = px.imshow(pv, text_auto=".0%", color_continuous_scale=DIVERGING, aspect="auto",
+    fig = px.imshow(pv, text_auto=".0%", color_continuous_scale=BLUES, aspect="auto",
                     title="Profile × page engaged rate (blank = profile not defined on that page)")
     st.plotly_chart(style(fig, 420), width="stretch")
 
@@ -330,11 +331,12 @@ with tabs[5]:
         prof = profile_of(page, device, region, visitor)
         st.session_state["sim"] = dict(page=page, device=device, region=region, visitor=visitor, weekend=weekend, surge=surge, season=season, p=p, profile=prof)
         a, b = st.columns([2, 3])
-        fig = go.Figure(go.Indicator(mode="gauge+number+delta", value=100 * p, number={"suffix": "%"},
+        fig = go.Figure(go.Indicator(mode="gauge+number+delta", value=100 * p, number={"suffix": "%", "font": {"color": INK}},
                                      delta={"reference": 100 * base, "suffix": " pts vs US desktop Homepage", "valueformat": ".1f",
                                             "increasing": {"color": GREEN}, "decreasing": {"color": RED}},
-                                     gauge={"axis": {"range": [0, 100]}, "bar": {"color": BLUE, "thickness": 0.35},
-                                            "steps": [{"range": [0, 40], "color": "#F8D4D1"}, {"range": [40, 65], "color": "#FDEBB8"}, {"range": [65, 100], "color": "#CDEBD8"}]},
+                                     gauge={"axis": {"range": [0, 100], "tickcolor": GRAY, "tickfont": {"color": "#4A4F55"}},
+                                            "bar": {"color": BLUE, "thickness": 0.75}, "bgcolor": "#E8EDF3", "borderwidth": 0,
+                                            "threshold": {"line": {"color": INK, "width": 3}, "thickness": 0.9, "value": 100 * base}},
                                      title={"text": "Predicted engaged-session rate"}))
         a.plotly_chart(style(fig, 300), width="stretch")
         rec = REC["profiles"][prof]
