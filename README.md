@@ -82,7 +82,7 @@ Result: 40.2% of sessions flagged (strict rule 45.9%, loose 16.3%). Flagged traf
 
 The logit is selected for interpretable odds ratios; gradient boosting is only marginally better (0.628 AUC). Later period, five pages excluding Radio: log loss 0.654 vs 0.662 baseline, rate error 11.2 vs 12.2 points. With Radio, the later-period fit is worse than baseline because Radio's verified engagement shifted from 30% to 45% in summer 2026: retrain quarterly. Including unverified traffic raises CV AUC to 0.74, but that lift comes from the Asia-routed segments, so it is not used.
 
-**Ranked drivers** (share of the drop-one increase in CV log loss): Content area (page) 69%, Geography (region) 14%, Device 10%, Weekend 4%, Visitor history (returning share) 3%. Excluding Radio: Content area (page) 42%, Visitor history (returning share) 30%, Device 12%, Geography (region) 11%, Weekend 4%. Stable in every specification: Grants & Loans ×2.62 vs Homepage, mobile ×0.70 vs desktop, returning-heavy visitors ×1.22.
+**Ranked drivers** (share of the drop-one increase in CV log loss): Content area (page) 69%, Geography (region) 14%, Device 10%, Weekend 4%, Visitor history (returning share) 3%. Excluding Radio: Content area (page) 42%, Visitor history (returning share) 30%, Device 12%, Geography (region) 11%, Weekend 4%. Stable in every specification: Grants & Loans ×2.62 vs Homepage (desktop contrast), mobile ×0.70 vs desktop (Homepage contrast), returning-heavy visitors ×1.22. The model includes page × device interactions, so mobile odds differ by page: ×0.59 Grants & Loans, ×0.53 Product of USA, ×0.42 Radio, ×0.79 Veterans, ×1.92 Press releases.
 
 ## Limitations
 

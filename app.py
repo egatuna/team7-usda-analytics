@@ -243,7 +243,7 @@ with tabs[2]:
     fig.update_layout(title="Calibration: predicted vs observed engaged rate (out-of-fold)", xaxis_title="Predicted", yaxis_title="Observed")
     b.plotly_chart(style(fig), width="stretch")
     st.markdown(f'<div class="note"><b>Well-served vs underserved:</b> content is the dominant driver. Visitors on program pages, on desktop and with a returning history engage most; '
-                f'mobile visitors on information pages engage least. Stable in every specification: Grants &amp; Loans ×{o["Grants & Loans"]:.2f}, mobile ×{o["mobile"]:.2f}, returning-heavy ×{o["returning_heavy"]:.2f}. Associations, not causes.</div>', unsafe_allow_html=True)
+                f'mobile visitors on information pages engage least. Stable in every specification: Grants &amp; Loans ×{o["Grants & Loans"]:.2f} (desktop), mobile ×{o["mobile"]:.2f} (Homepage), returning-heavy ×{o["returning_heavy"]:.2f}. Associations, not causes.</div>', unsafe_allow_html=True)
 
 # ================================================================= 4 PROFILES
 with tabs[3]:
@@ -387,7 +387,7 @@ def rule_answer(q):
                 f"**{sim['profile']} {PROF.loc[sim['profile'], 'name']}**. Recommended: {rec['action']}.")
     if "mobile" in ql or "underserved" in ql or "struggl" in ql or "gap" in ql:
         fr = sorted(REC["friction"].items(), key=lambda kv: kv[1]["gap_pts"])
-        return ("Mobile is the clearest human gap (mobile odds ×%.2f vs desktop). Largest mobile − desktop gaps: " % MOD["or"]["mobile"] +
+        return ("Mobile is the clearest human gap (mobile odds ×%.2f vs desktop on the Homepage; ×0.59 on Grants & Loans, ×0.53 on Product of USA). Largest mobile − desktop gaps: " % MOD["or"]["mobile"] +
                 "; ".join(f"{p} {v['gap_pts']:+.1f} pts" for p, v in fr[:4]) +
                 f". Most underserved profile by size: **P5 Casual mobile browsers** ({pct(PROF.loc['P5', 'share'])} of human sessions, {pct(PROF.loc['P5', 'engaged_pred'])} engaged, "
                 f"{PROF.loc['P5', 'exits_ps']:.2f} exits/session) → {REC['profiles']['P5']['action']}. Most mission-critical: **P2 Mobile program seekers** → {REC['profiles']['P2']['action']}.")
@@ -403,7 +403,7 @@ def rule_answer(q):
     if "driver" in ql or "factor" in ql or "predict" in ql or "model" in ql:
         return (f"Grouped logit on verified human traffic (CV AUC {MOD['cv']['Grouped logit']['auc']:.2f} vs {MOD['cv']['Page only']['auc']:.2f} page-only). "
                 f"Ranked drivers: " + ", ".join(f"{d} {pct(v)}" for d, v, _ in MOD['importance'][:4]) + ". "
-                f"Stable in every specification: Grants & Loans ×{MOD['or']['Grants & Loans']:.2f} vs Homepage, mobile ×{MOD['or']['mobile']:.2f} vs desktop, returning-heavy visitors ×{MOD['or']['returning_heavy']:.2f}.")
+                f"Stable in every specification: Grants & Loans ×{MOD['or']['Grants & Loans']:.2f} vs Homepage (desktop), mobile ×{MOD['or']['mobile']:.2f} vs desktop on the Homepage (lower on Grants & Loans, Product of USA and Radio), returning-heavy visitors ×{MOD['or']['returning_heavy']:.2f}.")
     if "priorit" in ql or "first" in ql or "roadmap" in ql or "recommend" in ql or "ai" in ql:
         top = sorted(REC["profiles"].items(), key=lambda kv: kv[1]["priority"])[:4]
         return "**Priorities (driver strength × audience × mission):**\n\n" + "\n".join(
