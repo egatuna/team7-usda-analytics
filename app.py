@@ -462,7 +462,7 @@ def gemini_answer(q, history):
     convo = "\n".join(f"{m['role'].upper()}: {m['content']}" for m in history[-6:])
     body = {"systemInstruction": {"parts": [{"text": SYSTEM + "\n\nCONTEXT:\n" + context_text()}]},
             "contents": [{"role": "user", "parts": [{"text": f"CONVERSATION SO FAR:\n{convo}\n\nQUESTION: {q}"}]}],
-            "generationConfig": {"temperature": 0.2, "maxOutputTokens": 900}}
+            "generationConfig": {"temperature": 0.2, "maxOutputTokens": 4096}}
     deadline, errors = time.time() + 25, []
     for m in gemini_models(key):
         left = deadline - time.time()
