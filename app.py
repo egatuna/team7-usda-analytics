@@ -455,8 +455,8 @@ def gemini_models(key):
         v = re.search(r"gemini-(\d+(?:\.\d+)?)", n)
         return float(v.group(1)) if v else 0.0
 
-    names.sort(key=lambda n: ("lite" in n, "preview" in n, -version(n), n))
-    _GEMINI_MODELS[:] = list(dict.fromkeys(names + ["gemini-flash-latest", "gemini-flash-lite-latest"]))
+    names.sort(key=lambda n: ("lite" not in n, "preview" in n, -version(n), n))   # fast flash-lite first (live demo), newest first
+    _GEMINI_MODELS[:] = list(dict.fromkeys(names + ["gemini-flash-lite-latest", "gemini-flash-latest"]))
     return _GEMINI_MODELS
 
 
@@ -472,14 +472,14 @@ def gemini_answer(q, history):
     body = {"systemInstruction": {"parts": [{"text": SYSTEM + "\n\nCONTEXT:\n" + context_text()}]},
             "contents": [{"role": "user", "parts": [{"text": f"CONVERSATION SO FAR:\n{convo}\n\nQUESTION: {q}"}]}],
             "generationConfig": {"temperature": 0.2, "maxOutputTokens": 4096}}
-    deadline, errors = time.time() + 25, []
+    deadline, errors = time.time() + 45, []
     for m in gemini_models(key):
         left = deadline - time.time()
         if left < 4:
             break
         try:
             r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
-                              headers={"x-goog-api-key": key, "Content-Type": "application/json"}, json=body, timeout=min(15, left))
+                              headers={"x-goog-api-key": key, "Content-Type": "application/json"}, json=body, timeout=min(30, left))
         except requests.RequestException as e:
             errors.append(f"{m}: {type(e).__name__}")
             continue
