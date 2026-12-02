@@ -1,0 +1,62 @@
+{
+  "pages": {
+    "Homepage": {
+      "header_total": 5601783,
+      "detail_sum": 5579781,
+      "gap_pct": -0.4
+    },
+    "Radio": {
+      "header_total": 6800531,
+      "detail_sum": 8715808,
+      "gap_pct": 28.2
+    },
+    "Press releases": {
+      "header_total": 488848,
+      "detail_sum": 492373,
+      "gap_pct": 0.7
+    },
+    "Product of USA": {
+      "header_total": 22129,
+      "detail_sum": 22116,
+      "gap_pct": -0.1
+    },
+    "Grants & Loans": {
+      "header_total": 376884,
+      "detail_sum": 375691,
+      "gap_pct": -0.3
+    },
+    "Veterans": {
+      "header_total": 10280,
+      "detail_sum": 10334,
+      "gap_pct": 0.5
+    },
+    "Disaster Resources": {
+      "header_total": 22212,
+      "detail_sum": 22315,
+      "gap_pct": 0.5
+    }
+  },
+  "detail_total": 15218180,
+  "header_total": 13322667,
+  "radio_excess": 1915277,
+  "flag_share_upper": 0.402,
+  "flag_share_lower": 0.316,
+  "product_of_usa": {
+    "all_months": {
+      "desktop": 0.611,
+      "mobile": 0.441,
+      "gap_pts": -17.1
+    },
+    "excluding_march_2026": {
+      "desktop": 0.659,
+      "mobile": 0.528,
+      "gap_pts": -13.1
+    },
+    "march_2026_only": {
+      "desktop": 0.573,
+      "mobile": 0.367,
+      "gap_pts": -20.6
+    },
+    "march_share_of_sessions": 0.551
+  }
+}

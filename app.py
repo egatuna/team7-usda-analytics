@@ -201,6 +201,13 @@ with tabs[1]:
     b.dataframe(pd.DataFrame({"Flagged": [pct(f["share"]), f"{f['avg_dur_s']:.0f} s", pct(f["desktop"], 1), pct(f["us"]), pct(f["returning"], 1), pct(f["engaged"])],
                               "Human-likely": [pct(h["share"]), f"{h['avg_dur_s']:.0f} s", pct(h["desktop"]), pct(h["us"]), pct(h["returning"], 1), pct(h["engaged"])]},
                              index=["Share of sessions", "Avg session", "Desktop", "From US", "Returning users", "Engaged"]), width="stretch")
+    try:
+        RC = json.load(open(DATA / "reconciliation.json"))
+        b.caption(f"Totals check: Radio's detail rows sum to {RC['pages']['Radio']['detail_sum']/1e6:.2f}M sessions vs GA4's header total of "
+                  f"{RC['pages']['Radio']['header_total']/1e6:.2f}M (other pages match within 1.7%), so the deduplicated flagged share is between "
+                  f"{RC['flag_share_lower']:.0%} and {RC['flag_share_upper']:.0%}.")
+    except Exception:
+        pass
     b.caption("Sensitivity: Grants & Loans stays #2 and Radio #7 on engagement under every rule; Press releases rises from #6 to #4 of seven pages (#5 to #3 of the six priority pages) once its 18% bot-like traffic is removed.")
     st.markdown(f'<div class="note"><b>Two caveats we test.</b> (1) S1 overlaps GA4\'s 10-second engagement rule; dropping S1 still flags {pct(SCR["flag_without_S1"])} of sessions and Grants &amp; Loans (#2) and Radio (#7) keep their ranks. '
                 f'(2) A further {pct(SCR["unverified_share"])} of sessions passed screening but are Asia-routed, {pct(SCR["radio_share_of_unverified"])} on Radio, 14% engaged and 7% returning. We treat them as <b>unverified</b> (profile P8): reported, but set aside from the driver model.</div>', unsafe_allow_html=True)
@@ -362,6 +369,7 @@ BOT SCREENING: four signals (S1 avg session <10 s; S2 non-US desktop with zero r
 Flag = zero active users OR >=2 signals including S1 or S2. Engagement never used to flag. Overall flagged {pct(SCR['overall']['flag'])} (strict {pct(SCR['overall']['flag_strict'])}, loose {pct(SCR['overall']['flag_loose'])}).
 Flagged traffic: avg {SCR['flagged']['avg_dur_s']} s, {pct(SCR['flagged']['desktop'])} desktop, {pct(SCR['flagged']['us'])} US, {pct(SCR['flagged']['returning'], 1)} returning. Radio Jul-Aug 2026 {pct(SCR['radio_jul_aug_flag'])} flagged.
 {scr}
+TOTALS CHECK: Radio detail rows sum to 8.72M sessions but GA4's own header total is 6.80M (+28%, almost all desktop; other pages match within 1.7%); the extract is 15.2M sessions by rows, 13.3M by GA4 totals; deduplicated flagged share is between 32% and 40%. Product of USA: 55% of sessions came in a March 2026 spike; excluding it the mobile gap is about -13 pts, still the largest program-page gap.
 MODEL: grouped binomial logit, engaged/sessions, human-likely traffic, six pages, {MOD['n_segments']:,} segments. 5-fold week-blocked CV AUC {MOD['cv']['Grouped logit']['auc']:.2f}
 (page-only {MOD['cv']['Page only']['auc']:.2f}, baseline 0.50); later period excl. Radio: AUC {MOD['temporal_no_radio']['auc']} (weak ranking out of time), beats baseline on log loss ( {MOD['temporal_no_radio']['logloss']}, baseline {MOD['temporal_no_radio_base']['logloss']}); Radio engagement shifted in summer so retrain quarterly.
 Driver ranking, verified human traffic: {', '.join(f"{d} {pct(v)}" for d, v, _ in MOD['importance'])}. Excluding Radio: {', '.join(f"{d} {pct(v)}" for d, v in MOD['importance_no_radio_share'])}.

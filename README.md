@@ -44,12 +44,13 @@ data/
 ```bash
 pip install -r requirements.txt -r requirements-analysis.txt
 python src/analysis.py data/raw/USDA_Dataset_Raw.xlsx   # ~2 minutes; rewrites data/ and recommendations.json
+python src/reconcile.py                                     # totals reconciliation + Product of USA spike check
 streamlit run app.py
 ```
 
 ## How bot traffic was separated from genuine users
 
-Unit: page × day × country × device segment (36,614 segments, 15.2M sessions; the "Totals" block in the workbook is dropped to avoid double counting). The workbook is sampled: counts step in ~13.9 increments.
+Unit: page × day × country × device segment (36,614 segments, 15.2M sessions; the "Totals" block in the workbook is dropped to avoid double counting). **Totals reconciliation** (`src/reconcile.py` → `data/reconciliation.json`): six pages match GA4's header totals within 1.7%, but Radio's rows sum to 8.72M vs a 6.80M header total (+28%, almost all desktop), so the extract is 13.3M sessions by GA4's totals. Flags are per row, so the deduplicated flagged share is bounded between 32% and 40%. Product of USA: 55% of its sessions are a March 2026 spike; excluding it, the verified mobile gap is about −13 points (still the largest program-page gap). The workbook is sampled: counts step in ~13.9 increments.
 
 | Signal | Rule |
 |---|---|
