@@ -23,21 +23,29 @@ import streamlit as st
 DATA = Path(__file__).parent / "data"
 
 # ---------------------------------------------------------------- brand (Purdue black & gold, no blue)
-BLACK, GOLD, AGED, BROWN, CRIMSON, GREY, CREAM, STEEL = "#000000", "#CFB991", "#DAAA00", "#8E6F3E", "#B1182E", "#555960", "#F4F2EE", "#9D9795"
-SEQ = [CRIMSON, AGED, BROWN, GREY, GOLD, "#C4BFB6", "#6F6A64", "#EBD99F"]
+# USDA brand frame (logo dark blue and dark green) + a vibrant chart palette where each colour has one meaning:
+# blue = main series / desktop / all traffic, green = good (verified human, well served, odds > 1),
+# red = problem (flagged bots, gaps, underserved, odds < 1), amber = mobile / secondary, teal = extra category, gray = unverified/context.
+NAVY, USDA_GREEN = "#002D72", "#005440"
+BLUE, GREEN, RED, AMBER, TEAL, GRAY = "#1F77D0", "#2CA25F", "#E0453A", "#F2A900", "#17A2B8", "#8A8D91"
+INK, LIGHTBG, LIGHTGRAY = "#1B1B1B", "#F1F6FA", "#C9CDD2"
+SEQ = [BLUE, GREEN, RED, AMBER, TEAL, NAVY, GRAY, "#7FB3E6"]
+PAGE_COL = {"Homepage": BLUE, "Radio": RED, "Press releases": AMBER, "Product of USA": TEAL, "Grants & Loans": GREEN, "Veterans": NAVY}
+DIVERGING = [[0, RED], [0.5, "#FFFFFF"], [1, GREEN]]          # low engagement red -> high green
+DIVERGING_REV = [[0, GREEN], [0.5, "#FFFFFF"], [1, RED]]      # exits: low green -> high red
 st.set_page_config(page_title="USDA Self-Service Analytics · Team 7", page_icon="🌾", layout="wide")
 st.markdown(f"""
 <style>
   .block-container {{padding-top: 1.4rem;}}
   h1, h2, h3 {{font-family: Inter, 'Helvetica Neue', Arial, sans-serif;}}
-  .hdr {{background:{BLACK}; color:white; padding:18px 24px; border-bottom:5px solid {GOLD}; border-radius:6px; margin-bottom:10px}}
+  .hdr {{background:{NAVY}; color:white; padding:18px 24px; border-bottom:5px solid {USDA_GREEN}; border-radius:6px; margin-bottom:10px}}
   .hdr h1 {{color:white; font-style:italic; font-weight:300; margin:0; font-size:1.9rem}}
-  .hdr p {{color:{GOLD}; margin:4px 0 0 0; letter-spacing:.08em; font-size:.8rem; text-transform:uppercase}}
-  .card {{background:white; border:1px solid #E2DDD3; border-top:4px solid {GOLD}; border-radius:4px; padding:12px 14px; min-height:112px}}
-  .card .big {{font-size:2rem; font-weight:700; color:{BLACK}; line-height:1.1}}
-  .card .lbl {{color:{GREY}; font-size:.85rem}}
-  .note {{background:{CREAM}; border-left:4px solid {BROWN}; padding:8px 12px; font-size:.85rem; color:#333; border-radius:2px}}
-  .stTabs [aria-selected="true"] {{color:{BLACK} !important; border-bottom-color:{AGED} !important}}
+  .hdr p {{color:#9FD3B5; margin:4px 0 0 0; letter-spacing:.08em; font-size:.8rem; text-transform:uppercase}}
+  .card {{background:white; border:1px solid #E2DDD3; border-top:4px solid {USDA_GREEN}; border-radius:4px; padding:12px 14px; min-height:112px}}
+  .card .big {{font-size:2rem; font-weight:700; color:{NAVY}; line-height:1.1}}
+  .card .lbl {{color:#4A4F55; font-size:.85rem}}
+  .note {{background:{LIGHTBG}; border-left:4px solid {BLUE}; padding:8px 12px; font-size:.85rem; color:#333; border-radius:2px}}
+  .stTabs [aria-selected="true"] {{color:{NAVY} !important; border-bottom-color:{USDA_GREEN} !important}}
 </style>""", unsafe_allow_html=True)
 
 
@@ -77,7 +85,7 @@ def card(col, big, lbl):
 
 def style(fig, h=340):
     fig.update_layout(height=h, margin=dict(l=10, r=10, t=40, b=10), paper_bgcolor="white", plot_bgcolor="white",
-                      font=dict(family="Inter, Arial", color="#1F1F1F"), legend=dict(orientation="h", y=-0.2),
+                      font=dict(family="Inter, Arial", color=INK), legend=dict(orientation="h", y=-0.2),
                       colorway=SEQ)
     fig.update_xaxes(showgrid=False); fig.update_yaxes(gridcolor="#EEE")
     return fig
@@ -140,23 +148,23 @@ with tabs[0]:
     a, b = st.columns([3, 2])
     dd = T["dap_daily30"].copy(); dd["date"] = pd.to_datetime(dd.date)
     fig = px.line(dd, x="date", y="visits", title="Daily visits to participating USDA sites (DAP, last 30 days)")
-    fig.update_traces(line_color=BROWN, line_width=3)
+    fig.update_traces(line_color=BLUE, line_width=3)
     a.plotly_chart(style(fig), width="stretch")
     dm = T["dap_domains90"].head(10).iloc[::-1]
     fig = px.bar(dm, x="visits90", y="domain", orientation="h", title="Top USDA domains, visits (90 days)")
-    fig.update_traces(marker_color=GOLD)
+    fig.update_traces(marker_color=BLUE)
     b.plotly_chart(style(fig), width="stretch")
     a, b = st.columns(2)
     cc = T["dap_countries90"].copy()
     cc["share"] = cc.active_users90 / (cc.active_users90.iloc[0] / S["us_share90"])  # DAP total = US users / US share
     fig = px.bar(cc.head(8), x="country", y="share", title="Share of USDA active users by country (90 days)", text=cc.head(8).share.map(lambda v: pct(v)))
-    fig.update_traces(marker_color=[BLACK] + [CRIMSON if c in ("Singapore", "China", "Vietnam", "Hong Kong") else GREY for c in cc.head(8).country[1:]])
+    fig.update_traces(marker_color=[BLUE] + [RED if c in ("Singapore", "China", "Vietnam", "Hong Kong") else GRAY for c in cc.head(8).country[1:]])
     fig.update_yaxes(tickformat=".0%")
     a.plotly_chart(style(fig), width="stretch")
     m = T["monthly_page"]
     view = b.radio("Priority-page traffic (GA4 workbook)", ["All sessions", "Human-likely sessions"], horizontal=True)
     ycol = "sessions" if view == "All sessions" else "ret_sessions"
-    fig = px.line(m[m.page.isin(PAGES)], x="ym", y=ycol, color="page", title="Monthly sessions, six priority pages", color_discrete_sequence=SEQ)
+    fig = px.line(m[m.page.isin(PAGES)], x="ym", y=ycol, color="page", title="Monthly sessions, six priority pages", color_discrete_map=PAGE_COL)
     b.plotly_chart(style(fig), width="stretch")
     st.markdown(f'<div class="note">USDA engages visitors at roughly half the federal rate and skews desktop and foreign, '
                 f'the same signature as the flagged traffic in tab ②. Real demand still grows: daily visits rose from '
@@ -182,18 +190,18 @@ with tabs[1]:
     a, b = st.columns(2)
     fig = px.bar(sc.sort_values(col), x=col, y="page", orientation="h", title="Share of sessions flagged as likely automated",
                  text=sc.sort_values(col)[col].map(lambda v: pct(v)))
-    fig.update_traces(marker_color=CRIMSON); fig.update_xaxes(tickformat=".0%")
+    fig.update_traces(marker_color=RED); fig.update_xaxes(tickformat=".0%")
     a.plotly_chart(style(fig), width="stretch")
     long = sc.melt(id_vars="page", value_vars=["er_raw", erc], var_name="v", value_name="rate")
     long["v"] = long.v.map({"er_raw": "All traffic", erc: "Human-likely"})
     fig = px.bar(long, x="page", y="rate", color="v", barmode="group", title="Engaged-session rate before and after screening",
-                 color_discrete_map={"All traffic": "#C4BFB6", "Human-likely": BROWN})
+                 color_discrete_map={"All traffic": BLUE, "Human-likely": GREEN})
     fig.update_yaxes(tickformat=".0%")
     b.plotly_chart(style(fig), width="stretch")
     a, b = st.columns([3, 2])
     rm = T["radio_monthly"]; rm["human"] = rm.sessions - rm.flagged
-    fig = go.Figure([go.Bar(x=rm.ym, y=rm.human, name="Human-likely", marker_color=GOLD),
-                     go.Bar(x=rm.ym, y=rm.flagged, name="Flagged", marker_color=CRIMSON)])
+    fig = go.Figure([go.Bar(x=rm.ym, y=rm.human, name="Passed screening", marker_color=GREEN),
+                     go.Bar(x=rm.ym, y=rm.flagged, name="Flagged", marker_color=RED)])
     fig.update_layout(barmode="stack", title="Radio page: the summer 2026 surge is almost entirely flagged")
     a.plotly_chart(style(fig), width="stretch")
     f, h = SCR["flagged"], SCR["retained"]
@@ -218,7 +226,7 @@ with tabs[2]:
     imp = pd.DataFrame(src_imp, columns=["driver", "share"]).sort_values("share")
     fig = px.bar(imp, x="share", y="driver", orientation="h", title="Share of predictive power (drop-one increase in CV log loss)", text=imp.share.map(lambda v: pct(v)))
     fig.update_xaxes(tickformat=".0%")
-    fig.update_traces(marker_color=[GOLD if v > 0.05 else "#C4BFB6" for v in imp.share])
+    fig.update_traces(marker_color=[BLUE if v > 0.05 else LIGHTGRAY for v in imp.share])
     a.plotly_chart(style(fig), width="stretch")
     o = MOD["or"]
     orr = pd.DataFrame([("Grants & Loans (vs Homepage)", o["Grants & Loans"]), ("Veterans", o["Veterans"]), ("Product of USA", o["Product of USA"]),
@@ -226,7 +234,7 @@ with tabs[2]:
                         ("Mobile (vs desktop)", o["mobile"]), ("Weekend", o["weekend"]),
                         ("Surge day", o["surge"]), ("Europe (vs US)", o["europe"]), ("Canada (vs US)", o["canada"])], columns=["factor", "OR"]).sort_values("OR")
     fig = px.bar(orr, x="OR", y="factor", orientation="h", log_x=True, title="Odds ratios (1 = no effect; right = more engaged)")
-    fig.update_traces(marker_color=[BROWN if v >= 1 else CRIMSON for v in orr.OR]); fig.add_vline(x=1, line_color=BLACK)
+    fig.update_traces(marker_color=[GREEN if v >= 1 else RED for v in orr.OR]); fig.add_vline(x=1, line_color=INK)
     b.plotly_chart(style(fig, 380), width="stretch")
     a, b = st.columns(2)
     cv = T["model_cv"].rename(columns={"model": "Model"})
@@ -238,7 +246,7 @@ with tabs[2]:
               f"rate error {MOD['temporal_no_radio']['rate_mae_pts']:.1f} vs {MOD['temporal_no_radio_base']['rate_mae_pts']:.1f} pts. Radio's verified engagement shifted from {pct(MOD['radio_human_er_train_test'][0])} to {pct(MOD['radio_human_er_train_test'][1])} in summer 2026, "
               f"so with Radio the later-period fit is worse than baseline: retrain quarterly. Including unverified traffic raises AUC to {MOD['with_unverified']['cv']['Grouped logit']['auc']:.2f}, but that lift comes from the Asia-routed segments, so we do not use it.")
     cal = T["calibration"]
-    fig = go.Figure([go.Scatter(x=cal.pred, y=cal.obs, mode="markers+lines", marker=dict(color=BROWN, size=9), name="Deciles"),
+    fig = go.Figure([go.Scatter(x=cal.pred, y=cal.obs, mode="markers+lines", marker=dict(color=BLUE, size=9), line=dict(color=BLUE), name="Deciles"),
                      go.Scatter(x=[0, 1], y=[0, 1], mode="lines", line=dict(color="#BBB", dash="dash"), name="Perfect")])
     fig.update_layout(title="Calibration: predicted vs observed engaged rate (out-of-fold)", xaxis_title="Predicted", yaxis_title="Observed")
     b.plotly_chart(style(fig), width="stretch")
@@ -253,13 +261,14 @@ with tabs[3]:
     pr["priority"] = pr.profile.map(lambda p: REC["profiles"][p]["priority"])
     pr = pr.sort_values("priority")
     pr["label"] = pr.profile
-    fig = px.scatter(pr, x="share", y="engaged_pred", size="sessions", text="label", color="name", hover_name="name",
-                     color_discrete_sequence=SEQ, size_max=60,
+    pr["band"] = pr.apply(lambda r: "Unverified" if r.profile == "P8" else "Well served (65%+)" if r.engaged_pred >= 0.65 else "Middle" if r.engaged_pred >= 0.56 else "Underserved (<56%)", axis=1)
+    fig = px.scatter(pr, x="share", y="engaged_pred", size="sessions", text="label", color="band", hover_name="name",
+                     color_discrete_map={"Well served (65%+)": GREEN, "Middle": BLUE, "Underserved (<56%)": RED, "Unverified": GRAY}, size_max=60,
                      title="Profile size vs predicted likelihood of an engaged session")
     fig.update_traces(textposition="middle right", marker=dict(sizemin=10, line=dict(width=1, color="white")))
     fig.update_xaxes(tickformat=".0%", title="Share of human-likely sessions (incl. unverified P8)")
     fig.update_yaxes(tickformat=".0%", title="Predicted engaged rate", range=[0, 1])
-    fig = style(fig, 420); fig.update_layout(showlegend=False)
+    fig = style(fig, 420); fig.update_layout(legend=dict(orientation="h", y=1.08, x=0, title=None))
     st.plotly_chart(fig, width="stretch")
     st.caption(" · ".join(f"{p} {PROF.loc[p, 'name']}" for p in sorted(PROF.index)))
     pick = st.selectbox("Profile", pr.profile, format_func=lambda p: f"{p} · {PROF.loc[p, 'name']}")
@@ -283,11 +292,11 @@ with tabs[4]:
     fr = T["friction_page_device"]; fr = fr[fr.device.isin(["desktop", "mobile"])]
     a, b = st.columns(2)
     hm = fr.pivot(index="page", columns="device", values="er").reindex(PAGES)
-    fig = px.imshow(hm, text_auto=".0%", color_continuous_scale=[[0, CRIMSON], [0.5, "#F1E6C8"], [1, BROWN]], aspect="auto",
+    fig = px.imshow(hm, text_auto=".0%", color_continuous_scale=DIVERGING, aspect="auto",
                     title="Engaged rate, verified human traffic")
     a.plotly_chart(style(fig), width="stretch")
     hx = fr.pivot(index="page", columns="device", values="exits_ps").reindex(PAGES)
-    fig = px.imshow(hx, text_auto=".2f", color_continuous_scale=[[0, BROWN], [0.5, "#F1E6C8"], [1, CRIMSON]], aspect="auto",
+    fig = px.imshow(hx, text_auto=".2f", color_continuous_scale=DIVERGING_REV, aspect="auto",
                     title="Exits per session (higher = more drop-off)")
     b.plotly_chart(style(fig), width="stretch")
     gaps = pd.DataFrame([(p, v["gap_pts"], v["issue"], v["content_gap"], ", ".join(v["profiles"])) for p, v in REC["friction"].items()],
@@ -296,7 +305,7 @@ with tabs[4]:
     pp = T["profile_page"]
     pv = pp.pivot(index="profile", columns="page", values="engaged").reindex(columns=PAGES)
     pv.index = [f"{p} {PROF.loc[p, 'name']}" for p in pv.index]
-    fig = px.imshow(pv, text_auto=".0%", color_continuous_scale=[[0, CRIMSON], [0.5, "#F1E6C8"], [1, BROWN]], aspect="auto",
+    fig = px.imshow(pv, text_auto=".0%", color_continuous_scale=DIVERGING, aspect="auto",
                     title="Profile × page engaged rate (blank = profile not defined on that page)")
     st.plotly_chart(style(fig, 420), width="stretch")
 
@@ -323,9 +332,9 @@ with tabs[5]:
         a, b = st.columns([2, 3])
         fig = go.Figure(go.Indicator(mode="gauge+number+delta", value=100 * p, number={"suffix": "%"},
                                      delta={"reference": 100 * base, "suffix": " pts vs US desktop Homepage", "valueformat": ".1f",
-                                            "increasing": {"color": BROWN}, "decreasing": {"color": CRIMSON}},
-                                     gauge={"axis": {"range": [0, 100]}, "bar": {"color": BROWN},
-                                            "steps": [{"range": [0, 40], "color": "#F3D6DA"}, {"range": [40, 65], "color": "#F1E6C8"}, {"range": [65, 100], "color": "#E2DDD3"}]},
+                                            "increasing": {"color": GREEN}, "decreasing": {"color": RED}},
+                                     gauge={"axis": {"range": [0, 100]}, "bar": {"color": BLUE, "thickness": 0.35},
+                                            "steps": [{"range": [0, 40], "color": "#F8D4D1"}, {"range": [40, 65], "color": "#FDEBB8"}, {"range": [65, 100], "color": "#CDEBD8"}]},
                                      title={"text": "Predicted engaged-session rate"}))
         a.plotly_chart(style(fig, 300), width="stretch")
         rec = REC["profiles"][prof]
