@@ -6,7 +6,7 @@ PROFILES = [
  ("P1", "Returning program seekers", "US visitors with a returning-heavy history on program pages (Grants & Loans, Veterans, Product of USA)"),
  ("P2", "Mobile program seekers", "US mobile/tablet visitors without a returning-heavy history on program pages"),
  ("P3", "Desktop program seekers", "US desktop visitors without a returning-heavy history on program pages"),
- ("P4", "Loyal desktop navigators", "US returning-heavy visitors on the Homepage, Press releases or Radio"),
+ ("P4", "Loyal navigators", "US returning-heavy visitors on the Homepage, Press releases or Radio (mostly desktop; about 10% mobile)"),
  ("P5", "Casual mobile browsers", "US mobile/tablet visitors without a returning-heavy history on the Homepage, Press releases or Radio"),
  ("P6", "Drop-in news readers", "US desktop visitors without a returning-heavy history on the Homepage, Press releases or Radio"),
  ("P7", "International visitors", "Retained non-US traffic outside Asia (Canada, Europe, Latin America, other)"),

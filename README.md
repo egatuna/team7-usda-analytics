@@ -45,6 +45,7 @@ data/
 pip install -r requirements.txt -r requirements-analysis.txt
 python src/analysis.py data/raw/USDA_Dataset_Raw.xlsx   # ~2 minutes; rewrites data/ and recommendations.json
 python src/reconcile.py                                     # totals reconciliation + Product of USA spike check
+pytest -q tests                                             # app smoke test, simulator guard, headline numbers, reconciliation
 streamlit run app.py
 ```
 

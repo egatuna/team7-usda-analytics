@@ -500,8 +500,8 @@
    "exits_ps": 0.6373,
    "returning": 0.3956,
    "mobile": 0.102,
-   "name": "Loyal desktop navigators",
-   "description": "US returning-heavy visitors on the Homepage, Press releases or Radio"
+   "name": "Loyal navigators",
+   "description": "US returning-heavy visitors on the Homepage, Press releases or Radio (mostly desktop; about 10% mobile)"
   },
   {
    "profile": "P5",

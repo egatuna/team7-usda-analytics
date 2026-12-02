@@ -159,8 +159,8 @@ with tabs[0]:
     fig = px.line(m[m.page.isin(PAGES)], x="ym", y=ycol, color="page", title="Monthly sessions, six priority pages", color_discrete_sequence=SEQ)
     b.plotly_chart(style(fig), width="stretch")
     st.markdown(f'<div class="note">USDA engages visitors at roughly half the federal rate and skews desktop and foreign, '
-                f'the same signature as the flagged traffic in tab ②. Real demand still grows: daily visits rose from '
-                f'{S["daily30_first_half"] / 1e3:.0f}K to {S["daily30_second_half"] / 1e3:.0f}K between the two halves of the last 30 days. '
+                f'the same signature as the flagged traffic in tab ②. Daily visits rose from '
+                f'{S["daily30_first_half"] / 1e3:.0f}K to {S["daily30_second_half"] / 1e3:.0f}K between the two halves of the last 30 days, but DAP cannot separate people from automation, so treat this as traffic, not demand. '
                 f'Source: {S["source"]}.</div>', unsafe_allow_html=True)
 
 # ================================================================= 2 BOT VS HUMAN
@@ -369,7 +369,7 @@ BOT SCREENING: four signals (S1 avg session <10 s; S2 non-US desktop with zero r
 Flag = zero active users OR >=2 signals including S1 or S2. Engagement never used to flag. Overall flagged {pct(SCR['overall']['flag'])} (strict {pct(SCR['overall']['flag_strict'])}, loose {pct(SCR['overall']['flag_loose'])}).
 Flagged traffic: avg {SCR['flagged']['avg_dur_s']} s, {pct(SCR['flagged']['desktop'])} desktop, {pct(SCR['flagged']['us'])} US, {pct(SCR['flagged']['returning'], 1)} returning. Radio Jul-Aug 2026 {pct(SCR['radio_jul_aug_flag'])} flagged.
 {scr}
-TOTALS CHECK: Radio detail rows sum to 8.72M sessions but GA4's own header total is 6.80M (+28%, almost all desktop; other pages match within 1.7%); the extract is 15.2M sessions by rows, 13.3M by GA4 totals; deduplicated flagged share is between 32% and 40%. Product of USA: 55% of sessions came in a March 2026 spike; excluding it the mobile gap is about -13 pts, still the largest program-page gap.
+TOTALS CHECK: Radio detail rows sum to 8.72M sessions but GA4's own header total is 6.80M (+28%, almost all desktop; other pages match within 1.7%). Each Radio day x country x device appears once, so the likely cause is GA4 counting the same automated session once in every country row it touches (proxy rotation); the extract is 15.2M sessions by rows, 13.3M by GA4 totals; deduplicated flagged share is between 32% and 40%. Product of USA: 55% of sessions came in a March 2026 spike; excluding it the mobile gap is about -13 pts, still the largest program-page gap.
 MODEL: grouped binomial logit, engaged/sessions, human-likely traffic, six pages, {MOD['n_segments']:,} segments. 5-fold week-blocked CV AUC {MOD['cv']['Grouped logit']['auc']:.2f}
 (page-only {MOD['cv']['Page only']['auc']:.2f}, baseline 0.50); later period excl. Radio: AUC {MOD['temporal_no_radio']['auc']} (weak ranking out of time), beats baseline on log loss ( {MOD['temporal_no_radio']['logloss']}, baseline {MOD['temporal_no_radio_base']['logloss']}); Radio engagement shifted in summer so retrain quarterly.
 Driver ranking, verified human traffic: {', '.join(f"{d} {pct(v)}" for d, v, _ in MOD['importance'])}. Excluding Radio: {', '.join(f"{d} {pct(v)}" for d, v in MOD['importance_no_radio_share'])}.
