@@ -49,7 +49,7 @@
    "action": "Program comparison and checklist",
    "detail": "A side-by-side comparison of loan and grant programs with a downloadable eligibility checklist for desktop planners.",
    "ai_tool": "Chatbot answers 'which program fits me' with the comparison table as its source",
-   "kpi": "Checklist downloads per program session",
+   "kpi": "Desktop program-seeker engaged rate held at 77%+; checklist downloads tracked from launch (new event, no baseline yet)",
    "drivers": [
     "Content: Grants & Loans odds x2.62"
    ]
@@ -59,7 +59,7 @@
    "action": "International routing",
    "detail": "Detect non-US visitors and offer routes to Foreign Agricultural Service trade and export content (fas.usda.gov) plus translated summaries for top pages.",
    "ai_tool": "Multilingual assistant for trade and export questions",
-   "kpi": "Share of international sessions reaching FAS content",
+   "kpi": "International visitor engaged rate 54% -> 60%; share reaching FAS content tracked from launch (new event, no baseline yet)",
    "drivers": [
     "Geography: Europe x0.52, Canada x0.77 vs US"
    ]
