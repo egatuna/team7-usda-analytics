@@ -121,8 +121,8 @@ st.markdown('<div class="note"><b>Responsible use:</b> results describe aggregat
 k = st.columns(5)
 card(k[0], f"{S['visits30'] / 1e6:.1f}M", "USDA visits, last 30 days (DAP)")
 card(k[1], pct(SCR["overall"]["flag"]), "of priority-page sessions flagged as likely automated")
-card(k[2], f"×{MOD['or']['mobile']:.2f}", "odds of an engaged session on mobile vs desktop (verified traffic)")
-card(k[3], f"×{MOD['or']['Grants & Loans']:.2f}", "odds of engaging on Grants & Loans vs Homepage")
+card(k[2], f"×{MOD['or']['mobile']:.2f}", "odds of an engaged session on mobile vs desktop, Homepage (verified traffic)")
+card(k[3], f"×{MOD['or']['Grants & Loans']:.2f}", "odds of engaging on Grants & Loans vs Homepage (desktop)")
 card(k[4], f"−{abs(REC['friction']['Product of USA']['gap_pts']):.1f} pts", "mobile gap on Product of USA (largest program-page gap)")
 st.write("")
 
@@ -201,7 +201,7 @@ with tabs[1]:
     b.dataframe(pd.DataFrame({"Flagged": [pct(f["share"]), f"{f['avg_dur_s']:.0f} s", pct(f["desktop"], 1), pct(f["us"]), pct(f["returning"], 1), pct(f["engaged"])],
                               "Human-likely": [pct(h["share"]), f"{h['avg_dur_s']:.0f} s", pct(h["desktop"]), pct(h["us"]), pct(h["returning"], 1), pct(h["engaged"])]},
                              index=["Share of sessions", "Avg session", "Desktop", "From US", "Returning users", "Engaged"]), width="stretch")
-    b.caption("Sensitivity: Grants & Loans stays #2 and Radio #7 on engagement under every rule; Press releases rises from #6 to #4 once its 18% bot-like traffic is removed.")
+    b.caption("Sensitivity: Grants & Loans stays #2 and Radio #7 on engagement under every rule; Press releases rises from #6 to #4 of seven pages (#5 to #3 of the six priority pages) once its 18% bot-like traffic is removed.")
     st.markdown(f'<div class="note"><b>Two caveats we test.</b> (1) S1 overlaps GA4\'s 10-second engagement rule; dropping S1 still flags {pct(SCR["flag_without_S1"])} of sessions and Grants &amp; Loans (#2) and Radio (#7) keep their ranks. '
                 f'(2) A further {pct(SCR["unverified_share"])} of sessions passed screening but are Asia-routed, {pct(SCR["radio_share_of_unverified"])} on Radio, 14% engaged and 7% returning. We treat them as <b>unverified</b> (profile P8): reported, but set aside from the driver model.</div>', unsafe_allow_html=True)
 
@@ -223,7 +223,7 @@ with tabs[2]:
     o = MOD["or"]
     orr = pd.DataFrame([("Grants & Loans (vs Homepage)", o["Grants & Loans"]), ("Veterans", o["Veterans"]), ("Product of USA", o["Product of USA"]),
                         ("Press releases", o["Press releases"]), ("Radio", o["Radio"]), ("Returning-heavy visitors", o["returning_heavy"]),
-                        ("Mobile (vs desktop)", o["mobile"]), ("Weekend", o["weekend"]),
+                        ("Mobile (vs desktop, Homepage)", o["mobile"]), ("Weekend", o["weekend"]),
                         ("Surge day", o["surge"]), ("Europe (vs US)", o["europe"]), ("Canada (vs US)", o["canada"])], columns=["factor", "OR"]).sort_values("OR")
     fig = px.bar(orr, x="OR", y="factor", orientation="h", log_x=True, title="Odds ratios (1 = no effect; right = more engaged)")
     fig.update_traces(marker_color=[BROWN if v >= 1 else CRIMSON for v in orr.OR]); fig.add_vline(x=1, line_color=BLACK)
@@ -360,7 +360,7 @@ MODEL: grouped binomial logit, engaged/sessions, human-likely traffic, six pages
 Driver ranking, verified human traffic: {', '.join(f"{d} {pct(v)}" for d, v, _ in MOD['importance'])}. Excluding Radio: {', '.join(f"{d} {pct(v)}" for d, v in MOD['importance_no_radio_share'])}.
 Unverified Asia-routed traffic (P8, {pct(SCR['unverified_share'])} of sessions) is reported but set aside; S1 overlaps GA4's 10-s rule, and without S1 the screen still flags {pct(SCR['flag_without_S1'])}.
 Odds ratios: Grants & Loans {o['Grants & Loans']}, Veterans {o['Veterans']}, Product of USA {o['Product of USA']}, Press releases {o['Press releases']}, Radio {o['Radio']} (vs Homepage);
-mobile {o['mobile']} (vs desktop); returning-heavy {o['returning_heavy']}, new-heavy {o['new_heavy']} (vs some returning); Europe {o['europe']}, Canada {o['canada']} (vs US); Asia-routed traffic is unverified and not modelled; weekend {o['weekend']}; surge {o['surge']}.
+mobile {o['mobile']} (vs desktop, Homepage contrast; the model has page x device interactions, so page-specific mobile odds are: mobile x0.59 on Grants & Loans, x0.53 on Product of USA, x0.42 on Radio, x0.79 on Veterans and x1.92 on Press releases); returning-heavy {o['returning_heavy']}, new-heavy {o['new_heavy']} (vs some returning); Europe {o['europe']}, Canada {o['canada']} (vs US); Asia-routed traffic is unverified and not modelled; weekend {o['weekend']}; surge {o['surge']}.
 PROFILES:\n{prof_lines}\nFRICTION:\n{fr}\nROADMAP:\n{rm}\n{simt}"""
 
 

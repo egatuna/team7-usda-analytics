@@ -64,7 +64,7 @@ rec = {
         "P4": {"priority": 7, "action": "Personal quick links and alerts",
                "detail": "Let returning desktop users pin favourite sections and subscribe to topic alerts via GovDelivery.",
                "ai_tool": "Personalised recommendations based on recent topics",
-               "kpi": f"Returning-user engaged rate held at {pc(PR.loc['P4'].engaged_obs)}+",
+               "kpi": f"Returning-user engaged rate held at {pc(PR.loc['P4'].engaged_pred)}+",
                "drivers": [f"Visitor history: returning-heavy odds x{o['returning_heavy']:.2f}"]},
         "P1": {"priority": 8, "action": "Keep the experience; add status alerts",
                "detail": "Well served today. Add deadline and application-status reminders so returning program seekers come back at the right moment.",

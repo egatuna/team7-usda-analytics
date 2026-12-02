@@ -60,7 +60,7 @@ Unit: page × day × country × device segment (36,614 segments, 15.2M sessions;
 
 **Flag (likely automated)** = zero active users OR (≥ 2 signals AND at least one of S1/S2). A spike or anomaly alone never flags (real US news days spike too). **Engagement rate is never used**, so screening cannot create the engagement differences the model later explains.
 
-Result: 40.2% of sessions flagged (strict rule 45.9%, loose 16.3%). Flagged traffic averages 5 s, is 99.7% desktop, 10% US, 0.2% returning. Radio's Jul–Aug 2026 surge is 92% flagged. Grants & Loans (#2) and Radio (#7) keep their engagement rank under every rule; Press releases rises from #6 to #4 once its 18% bot-like traffic is removed.
+Result: 40.2% of sessions flagged (strict rule 45.9%, loose 16.3%). Flagged traffic averages 5 s, is 99.7% desktop, 10% US, 0.2% returning. Radio's Jul–Aug 2026 surge is 92% flagged. Grants & Loans (#2) and Radio (#7) keep their engagement rank under every rule; Press releases rises from #6 to #4 of seven pages (#5 to #3 of the six priority pages) once its 18% bot-like traffic is removed.
 
 **Caveats tested.** (1) S1 overlaps GA4's 10-second engagement rule; without S1 the screen still flags 22% and the top/bottom engagement ranks hold. (2) A further 16% of sessions passed screening but are Asia-routed (88% on Radio, 14% engaged, 7% returning). They are reported as **unverified (profile P8)** and set aside from the driver model, because leaving them in makes geography an artefact driver.
 
